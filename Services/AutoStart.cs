@@ -102,7 +102,8 @@ namespace MiLauncher.Services
         }
 
         /// <summary>当前运行的程序路径（发布后用 exe 路径，开发时用 exe 同样有效）。</summary>
-        public static string ExePath()        {
+        public static string ExePath()
+        {
             try
             {
                 using (Process process = Process.GetCurrentProcess())

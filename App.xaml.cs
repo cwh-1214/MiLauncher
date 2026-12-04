@@ -37,15 +37,17 @@ namespace MiLauncher
                 return;
             }
 
+            // 界面上的异常如果不接住，程序会直接消失，什么都看不到。
+            // 这里统一弹窗并记录到 %APPDATA%\MiLauncher\error.log，方便排查。
+            // 必须在 base.OnStartup 之前挂上：StartupUri 创建主窗口就发生在那一步，
+            // 新电脑上若构造函数里读配置/注册表出错，晚挂就只会静默退出。
+            DispatcherUnhandledException += App_DispatcherUnhandledException;
+            AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+
             base.OnStartup(e);
 
             // 外部游戏清单要在主窗口（StartupUri）创建之前读进来
             MiLauncher.Services.GameCatalog.LoadUserCatalog();
-
-            // 界面上的异常如果不接住，程序会直接消失，什么都看不到。
-            // 这里统一弹窗并记录到 %APPDATA%\MiLauncher\error.log，方便排查。
-            DispatcherUnhandledException += App_DispatcherUnhandledException;
-            AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
         }
 
         protected override void OnExit(ExitEventArgs e)
