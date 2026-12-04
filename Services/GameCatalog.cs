@@ -85,6 +85,19 @@ namespace MiLauncher.Services
                 SupportsDx12 = true,
                 Accent = Color.FromRgb(0xFF, 0xD3, 0x4E)
             },
+            // 星布谷地（Petit Planet），2026-12-04 公测。
+            // biz / game_id 取自启动器公开接口 getGameBranches（不传 game_ids 时会列出全部游戏）。
+            // 主程序在 miHoYo Launcher\games 下，CommonFolderNames 已经包含启动器目录。
+            new GameDefinition
+            {
+                ExeName = "PetitPlanet.exe",
+                Name = "星布谷地",
+                ShortName = "谷",
+                ProcessName = "PetitPlanet",
+                Biz = "hyg_cn",
+                GameId = "ERYDdvf0w8",
+                Accent = Color.FromRgb(0x8F, 0xD8, 0xC8)
+            },
             new GameDefinition
             {
                 ExeName = "BH3.exe",
