@@ -31,6 +31,9 @@ namespace MiLauncher
         /// <summary>最近一次版本检查是否失败过（用于详情页留一句"版本检查失败"的灰字）。</summary>
         private bool _versionCheckFailed;
 
+        /// <summary>防止自动刷新本地版本与手动检查/上一次自动刷新重入。</summary>
+        private bool _refreshingVersion;
+
         /// <summary>本地有背景图文件但解不开（最常见原因是系统没装 WebP 图像扩展）。</summary>
         private bool _backdropDecodeFailed;
 
@@ -1426,6 +1429,17 @@ namespace MiLauncher
                 }
 
                 SetStatus("正在确认版本…", StatusTone.Idle);
+
+                // 用户可能已经在官方启动器里更新完了，但文件版本变化还没被 3 秒定时器读到。
+                // 点按钮时先同步一次磁盘版本，再拿去和线上比，避免刚更新完又被判断成"有更新"。
+                string current = ReadInstalledVersion(game.ExePath);
+                if (!string.IsNullOrEmpty(current) && current != "—" &&
+                    !string.Equals(current, game.Version, StringComparison.OrdinalIgnoreCase))
+                {
+                    game.Version = current;
+                    TxtVersion.Text = "v" + current;
+                }
+
                 VersionChecker.FetchResult recheck = await CheckOneAsync(game);
 
                 bool confirmed = recheck != null && !string.IsNullOrEmpty(game.Biz) &&
@@ -1698,6 +1712,83 @@ namespace MiLauncher
         private void ProcessTimer_Tick(object sender, EventArgs e)
         {
             RefreshRunningStateAsync();
+            RefreshLocalVersionIfChanged();
+        }
+
+        /// <summary>
+        /// 官方启动器在后台把游戏更新完后，config.ini 里的 game_version 会变，
+        /// 但我们内存里的 game.Version 还是启动那一刻读到的旧值——所以界面会一直显示
+        /// "去官方软件更新"，非要重启本程序才恢复正常。
+        /// 这里跟着 3 秒定时器顺手读一次磁盘版本（只是读 ini，很便宜），
+        /// 只有真的变了才重查线上版本并刷新按钮。
+        /// </summary>
+        private async void RefreshLocalVersionIfChanged()
+        {
+            if (_refreshingVersion)
+            {
+                return;
+            }
+
+            GameInfo game = GameList.SelectedItem as GameInfo;
+            if (game == null || !game.IsInstalled || string.IsNullOrEmpty(game.ExePath))
+            {
+                return;
+            }
+
+            string diskVersion = ReadInstalledVersion(game.ExePath);
+            if (string.IsNullOrEmpty(diskVersion) || diskVersion == "—" ||
+                string.Equals(diskVersion, game.Version, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            _refreshingVersion = true;
+            try
+            {
+                bool hadUpdate = game.HasUpdate;
+                game.Version = diskVersion;
+                TxtVersion.Text = "v" + diskVersion;
+
+                // 用新版本重查一次线上版本：CheckOneAsync 内部会更新 HasUpdate 和按钮文字
+                await CheckOneAsync(game);
+
+                if (hadUpdate)
+                {
+                    SetStatus(game.HasUpdate
+                            ? "游戏版本已更新至 v" + diskVersion + "，但线上还有更新版本"
+                            : "已更新至最新版本 v" + diskVersion,
+                        StatusTone.Ok);
+                }
+            }
+            catch
+            {
+                // 刷新失败不打扰用户，下次 tick 还会再试
+            }
+            finally
+            {
+                _refreshingVersion = false;
+            }
+        }
+
+        /// <summary>从游戏目录的 config.ini 读当前已安装版本（和 GameScanner 用的字段一致）。</summary>
+        private static string ReadInstalledVersion(string exePath)
+        {
+            try
+            {
+                string dir = Path.GetDirectoryName(exePath);
+                if (string.IsNullOrEmpty(dir))
+                {
+                    return null;
+                }
+
+                IniFile ini = IniFile.Load(Path.Combine(dir, "config.ini"));
+                string value = ini.Get("game_version");
+                return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         /// <summary>防止上一次还没查完又开一次（慢机器上进程枚举可能超过 3 秒）。</summary>
