@@ -721,7 +721,8 @@
                             <Ellipse x:Name="StatusDot" Width="6" Height="6" Fill="#C9C9DA"
                                      Margin="0,0,7,0" VerticalAlignment="Center" />
                             <TextBlock x:Name="TxtStatus" Text=""
-                                       Foreground="#EDEDF5" FontSize="12" />
+                                       Foreground="#EDEDF5" FontSize="12"
+                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="520" />
                         </StackPanel>
                     </Border>
 
@@ -737,21 +738,26 @@
                             <!-- 区服 pill：淡金底 + 主题金字，是"提示"不是"按钮"。
                                  实心金会把视觉焦点从「开始游戏」上抢走，所以底色只留 15% 金；
                                  字号 12 + Medium 保证小字看得清（字体只有 Regular/Medium 两档，写粗只会更糊）。 -->
-                            <Border x:Name="ServerPill" CornerRadius="5" Padding="8,2.5"
+                            <!-- 宽度固定：官服/B服/国际服字数不同，自适应会让后面的版本号跟着左右跳。
+                                 52 DIP 够放「国际服」三个 12px 字 + 左右各 8 内边距。 -->
+                            <Border x:Name="ServerPill" Width="52" CornerRadius="5" Padding="4,2.5"
                                     VerticalAlignment="Center" Background="#1FFFFFFF"
                                     BorderBrush="#26FBDC29" BorderThickness="1">
                                 <TextBlock x:Name="TxtServer" Text="—" FontSize="12" FontWeight="Medium"
-                                           Foreground="{StaticResource AccentGold}" />
+                                           Foreground="{StaticResource AccentGold}"
+                                           TextWrapping="NoWrap" TextAlignment="Center"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
+                            <!-- 一行式元信息：全部 NoWrap，切换游戏时只换文字、不换行数 -->
                             <TextBlock x:Name="TxtVersion" Text="v0.0.0"
                                        Foreground="#C8C8D6" FontSize="13" Margin="11,0,0,0"
-                                       VerticalAlignment="Center" />
+                                       VerticalAlignment="Center" TextWrapping="NoWrap" />
                             <TextBlock x:Name="TxtUpdateInfo" Text=""
                                        Foreground="#A2A2B6" FontSize="12" Margin="12,0,0,0"
-                                       VerticalAlignment="Center" />
+                                       VerticalAlignment="Center" TextWrapping="NoWrap" />
                             <TextBlock x:Name="TxtMeta" Text=""
                                        Foreground="#9696AA" FontSize="12" Margin="14,0,0,0"
-                                       VerticalAlignment="Center" />
+                                       VerticalAlignment="Center" TextWrapping="NoWrap" />
                         </StackPanel>
 
                         <!-- 主按钮更高更宽，副按钮压矮一档并垂直居中，主次一眼能分出来 -->
@@ -780,10 +786,12 @@
                                       VerticalAlignment="Top" HorizontalAlignment="Left"
                                       Checked="CbDx12_Changed" Unchecked="CbDx12_Changed">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="使用 DX12 模式启动" VerticalAlignment="Center" />
+                                    <TextBlock Text="使用 DX12 模式启动" VerticalAlignment="Center"
+                                               TextWrapping="NoWrap" />
                                     <TextBlock Text="首次启用会编译着色器 · 需要 RTX 20 系 / RX 7000 以上显卡"
                                                Foreground="#79798E" FontSize="12"
-                                               Margin="9,0,0,0" VerticalAlignment="Center" />
+                                               Margin="9,0,0,0" VerticalAlignment="Center"
+                                               TextWrapping="NoWrap" />
                                 </StackPanel>
                             </CheckBox>
 
@@ -795,7 +803,7 @@
                                       VerticalAlignment="Center" Margin="0,0,7,1" />
                                 <TextBlock x:Name="TxtPath" Text=""
                                            Foreground="#A0A0B4" FontSize="12"
-                                           TextTrimming="CharacterEllipsis" MaxWidth="700"
+                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="700"
                                            HorizontalAlignment="Left" VerticalAlignment="Center" />
                             </StackPanel>
                         </Grid>
@@ -803,7 +811,7 @@
                         <!-- 只在系统缺少 WebP 解码能力时出现，说明为什么没有背景图 -->
                         <TextBlock x:Name="TxtNotice" Text="" Visibility="Collapsed"
                                    Foreground="{StaticResource AccentGoldText}" FontSize="12" Margin="2,8,0,0"
-                                   TextWrapping="Wrap" MaxWidth="760"
+                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="900"
                                    HorizontalAlignment="Left" />
                     </StackPanel>
                 </Grid>
