@@ -738,9 +738,9 @@
                             <!-- 区服 pill：淡金底 + 主题金字，是"提示"不是"按钮"。
                                  实心金会把视觉焦点从「开始游戏」上抢走，所以底色只留 15% 金；
                                  字号 12 + Medium 保证小字看得清（字体只有 Regular/Medium 两档，写粗只会更糊）。 -->
-                            <!-- 宽度固定：官服/B服/国际服字数不同，自适应会让后面的版本号跟着左右跳。
-                                 52 DIP 够放「国际服」三个 12px 字 + 左右各 8 内边距。 -->
-                            <Border x:Name="ServerPill" Width="52" CornerRadius="5" Padding="4,2.5"
+                            <!-- MinWidth 取「官服」的宽度：B服(字母+1字)也撑到这个宽度，切游戏时版本号不跳；
+                                 国际服(3字)比官服宽时仍按内容自适应，不会被截。 -->
+                            <Border x:Name="ServerPill" MinWidth="46" CornerRadius="5" Padding="8,2.5"
                                     VerticalAlignment="Center" Background="#1FFFFFFF"
                                     BorderBrush="#26FBDC29" BorderThickness="1">
                                 <TextBlock x:Name="TxtServer" Text="—" FontSize="12" FontWeight="Medium"
@@ -809,9 +809,10 @@
                         </Grid>
 
                         <!-- 只在系统缺少 WebP 解码能力时出现，说明为什么没有背景图 -->
+                        <!-- 提示文字刻意写简短，不省略号：NoWrap 但能完整显示 -->
                         <TextBlock x:Name="TxtNotice" Text="" Visibility="Collapsed"
                                    Foreground="{StaticResource AccentGoldText}" FontSize="12" Margin="2,8,0,0"
-                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="900"
+                                   TextWrapping="NoWrap"
                                    HorizontalAlignment="Left" />
                     </StackPanel>
                 </Grid>

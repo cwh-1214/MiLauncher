@@ -515,16 +515,14 @@ namespace MiLauncher
 
             if (_backdropDecodeFailed)
             {
-                TxtNotice.Text = "背景图无法解码，已退回纯色背景。常见原因是系统缺少「WebP 图像扩展」：" +
-                                 "设置 → 应用 → 可选功能 → 添加功能，装好后重开本程序即可。";
+                TxtNotice.Text = "背景图解码失败，请安装「WebP 图像扩展」后重启（设置 → 应用 → 可选功能）。";
                 TxtNotice.Visibility = Visibility.Visible;
                 return;
             }
 
             if (_assetsUnavailable && noImage)
             {
-                TxtNotice.Text = "还没能下载官方背景图：现在连不上米哈游的素材服务器。" +
-                                 "联网后重开本程序就会自动补上（不影响开始游戏）。";
+                TxtNotice.Text = "连不上素材服务器，联网后重启即可加载背景图（不影响开始游戏）。";
                 TxtNotice.Visibility = Visibility.Visible;
                 return;
             }
