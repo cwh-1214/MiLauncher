@@ -91,8 +91,8 @@
 
         <!-- 左侧图标轨条目 -->
         <DataTemplate x:Key="GameTile">
-            <!-- 每格 56 DIP：图标 48 + 上下各 4 的空隙 = 相邻图标边缘间隔 8px -->
-            <Grid Height="56" Background="Transparent"
+            <!-- 每格 68 DIP：外框 60 + 上下各 4 空隙 = 相邻图标边缘间隔 8px -->
+            <Grid Height="68" Background="Transparent"
                   ToolTipService.InitialShowDelay="260"
                   ToolTipService.BetweenShowDelay="120"
                   ToolTipService.ShowDuration="60000">
@@ -115,9 +115,10 @@
                     </ToolTip>
                 </Grid.ToolTip>
 
-                <!-- 图标外框：默认无框；hover 灰色描边；选中白色描边（参考官方启动器）。
-                     外框比图标大 8px，描边画在外框上而不是图标上，避免盖住图标内容。 -->
-                <Border x:Name="TileFrame" Width="56" Height="56" CornerRadius="17"
+                <!-- 图标外框：默认无框；hover 灰色描边；选中灰色描边（参考官方启动器）。
+                     外框 60px（侧栏 70px 内左右各留 5px），图标 46px、每边留 7px 空隙。
+                     图标下方的字是 exe 图标自带的，不单独渲染文字。 -->
+                <Border x:Name="TileFrame" Width="60" Height="60" CornerRadius="16"
                         Background="Transparent" BorderBrush="#00FFFFFF" BorderThickness="2"
                         HorizontalAlignment="Center" VerticalAlignment="Center">
                     <Grid>
@@ -125,8 +126,8 @@
                                    Foreground="{Binding AccentBrush}"
                                    FontSize="21" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <!-- 图标 42px：外框 56 × 0.75，每边留 7px 空隙（参考官方启动器比例） -->
-                        <Border Width="42" Height="42" CornerRadius="12"
+                        <!-- 图标 46px：外框 60 × 0.77，每边留 7px 空隙 -->
+                        <Border Width="46" Height="46" CornerRadius="12"
                                 RenderOptions.BitmapScalingMode="HighQuality">
                             <Border.Background>
                                 <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" />
@@ -135,18 +136,18 @@
                         <Ellipse x:Name="RunDot" Width="6" Height="6" Fill="#7BE3A0"
                                  Stroke="#12121A" StrokeThickness="2"
                                  HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                 Margin="3,3,3,3" Visibility="Collapsed" />
+                                 Margin="0,0,0,0" Visibility="Collapsed" />
                     </Grid>
                 </Border>
             </Grid>
             <DataTemplate.Triggers>
                 <!-- hover：灰色圆角描边 -->
                 <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                    <Setter TargetName="TileFrame" Property="BorderBrush" Value="#8A8A96" />
+                    <Setter TargetName="TileFrame" Property="BorderBrush" Value="#848790" />
                 </DataTrigger>
-                <!-- 选中：白色圆角描边，更亮更明显 -->
+                <!-- 选中：和官方一致，也是灰色描边（比 hover 稍亮一点） -->
                 <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                    <Setter TargetName="TileFrame" Property="BorderBrush" Value="#F0F0F5" />
+                    <Setter TargetName="TileFrame" Property="BorderBrush" Value="#989BA4" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsRunning}" Value="True">
                     <Setter TargetName="RunDot" Property="Visibility" Value="Visible" />
