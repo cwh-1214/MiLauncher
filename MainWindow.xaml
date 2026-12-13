@@ -91,8 +91,8 @@
 
         <!-- 左侧图标轨条目 -->
         <DataTemplate x:Key="GameTile">
-            <!-- 每格 68 DIP：外框 60 + 上下各 4 空隙 = 相邻图标边缘间隔 8px -->
-            <Grid Height="68" Background="Transparent"
+            <!-- 每格 58 DIP：外框 50 + 上下各 4 空隙 = 相邻图标边缘间隔 8px -->
+            <Grid Height="58" Background="Transparent"
                   ToolTipService.InitialShowDelay="260"
                   ToolTipService.BetweenShowDelay="120"
                   ToolTipService.ShowDuration="60000">
@@ -116,9 +116,9 @@
                 </Grid.ToolTip>
 
                 <!-- 图标外框：默认无框；hover 灰色描边；选中灰色描边（参考官方启动器）。
-                     外框 60px（侧栏 70px 内左右各留 5px），图标 46px、每边留 7px 空隙。
+                     图标固定 40px，外框 50px，每边间隙 5px。
                      图标下方的字是 exe 图标自带的，不单独渲染文字。 -->
-                <Border x:Name="TileFrame" Width="60" Height="60" CornerRadius="16"
+                <Border x:Name="TileFrame" Width="50" Height="50" CornerRadius="14"
                         Background="Transparent" BorderBrush="#00FFFFFF" BorderThickness="2"
                         HorizontalAlignment="Center" VerticalAlignment="Center">
                     <Grid>
@@ -126,7 +126,7 @@
                                    Foreground="{Binding AccentBrush}"
                                    FontSize="21" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <!-- 图标 40px，外框 60px，每边留 10px 空隙 -->
+                        <!-- 图标 40px 固定，外框 60px -->
                         <Border Width="40" Height="40" CornerRadius="11"
                                 RenderOptions.BitmapScalingMode="HighQuality">
                             <Border.Background>
