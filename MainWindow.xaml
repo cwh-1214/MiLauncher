@@ -116,7 +116,7 @@
                 </Grid.ToolTip>
 
                 <!-- 图标外框：默认无框；hover 灰色描边；选中灰色描边（参考官方启动器）。
-                     图标固定 40px，外框 50px，每边间隙 5px。
+                     图标 36px，外框 50px，每边间隙 7px。
                      图标下方的字是 exe 图标自带的，不单独渲染文字。 -->
                 <Border x:Name="TileFrame" Width="50" Height="50" CornerRadius="14"
                         Background="Transparent" BorderBrush="#00FFFFFF" BorderThickness="2"
@@ -126,8 +126,8 @@
                                    Foreground="{Binding AccentBrush}"
                                    FontSize="21" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <!-- 图标 40px 固定，外框 60px -->
-                        <Border Width="40" Height="40" CornerRadius="11"
+                        <!-- 图标 36px，外框 50px，每边间隙 7px -->
+                        <Border Width="36" Height="36" CornerRadius="10"
                                 RenderOptions.BitmapScalingMode="HighQuality">
                             <Border.Background>
                                 <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" />
