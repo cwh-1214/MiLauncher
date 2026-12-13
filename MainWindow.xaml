@@ -126,8 +126,8 @@
                                    Foreground="{Binding AccentBrush}"
                                    FontSize="21" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <!-- 图标 46px：外框 60 × 0.77，每边留 7px 空隙 -->
-                        <Border Width="46" Height="46" CornerRadius="12"
+                        <!-- 图标 40px，外框 60px，每边留 10px 空隙 -->
+                        <Border Width="40" Height="40" CornerRadius="11"
                                 RenderOptions.BitmapScalingMode="HighQuality">
                             <Border.Background>
                                 <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" />
