@@ -1004,6 +1004,32 @@ namespace MiLauncher
             // 别的游戏的背景帧立刻放掉，只留当前这个
             ReleaseOtherBackdrops(game);
 
+            // 背景（图 + 兜底光晕 + 轮播）走自己的交叉淡入，和文字的那层淡入淡出互不干扰：
+            // 图片淡化 200ms 已经够慢，再让文字陪着一块淡，切一次游戏要等半秒才看清字。
+            Backdrop.Background = BuildBackdrop(game.Accent);
+            ApplyBackdropOnly(game);
+            RestartCarousel();
+            UpdateBackdropNotice();
+
+            // 入场动画只播一次（第一次进详情页）。之后切游戏只做一次快速交叉淡入。
+            if (!_detailIntroPlayed)
+            {
+                _detailIntroPlayed = true;
+                DetailContent.BeginAnimation(OpacityProperty, null);
+                WriteGameContent(game);
+                PlayDetailIn();
+            }
+            else
+            {
+                CrossfadeDetailContent(delegate { WriteGameContent(game); });
+            }
+
+            TrimMemorySoon();
+        }
+
+        /// <summary>把某个游戏的数据写进详情面板（不含背景）。切换时在淡出之后调用。</summary>
+        private void WriteGameContent(GameInfo game)
+        {
             TxtName.Text = game.Name;
             TxtServer.Text = game.Server;
             TxtVersion.Text = string.IsNullOrEmpty(game.Version) || game.Version == "—"
@@ -1016,24 +1042,82 @@ namespace MiLauncher
             CbDx12.IsChecked = game.SupportsDx12 && game.UseDx12;
             ApplyDetailPathSettings();
 
-            // 区服 pill 现在固定用主题金（颜色写在 XAML 里），不再跟着各游戏主色变；
-            // 游戏主色只留给背景兜底光晕，保证同一屏上的强调色只有一种。
-            Backdrop.Background = BuildBackdrop(game.Accent);
-            ApplyBackdropOnly(game);
-            RestartCarousel();
-
             UpdateStatusUi(game);
-            UpdateBackdropNotice();
+        }
 
-            // 入场动画只播一次（第一次进详情页）。之后切游戏只做背景交叉淡入，
-            // 再来一次 16px 的上浮会让人以为界面在抖。
-            if (!_detailIntroPlayed)
+        /// <summary>切游戏时上下位移的距离（DIP）。和 DetailIn 的 16px 同量级，观感才连着。</summary>
+        private const double SwapDistance = 16;
+
+        /// <summary>
+        /// 把位移直接摆到某个值。必须先清动画再赋值：淡出结束后 Y 被 HoldEnd 钉在 -16，
+        /// 直接赋值会被动画盖掉，新内容就会从"上面"掉下来而不是从下面升上来。
+        /// </summary>
+        private void SwapResetTo(double y)
+        {
+            DetailSwap.BeginAnimation(TranslateTransform.YProperty, null);
+            DetailSwap.Y = y;
+        }
+
+        /// <summary>最近一次切换的编号：淡出途中又切了别的游戏，旧的 Completed 直接作废。</summary>
+        private int _detailFadeToken;
+
+        /// <summary>
+        /// 切游戏时的交叉淡入：旧内容 110ms 淡出 → 换数据 → 280ms 淡入，合计 390ms。
+        /// 这里刻意超出"动效 ≤200ms"那条通用规则：切游戏是低频操作（不是 hover、不是开面板），
+        /// 240ms 左右的速度看着像"抖了一下"，反而像卡顿；390ms 才读得出"内容在换"。
+        /// 淡出比淡入短：淡出期间面板是空白的，拖长了就是干等。
+        /// </summary>
+        private void CrossfadeDetailContent(Action apply)
+        {
+            int token = ++_detailFadeToken;
+
+            // 从"当前实际不透明度"起跑：连续快速切换时，上一次的淡入可能还没到 1
+            double from = DetailContent.Opacity;
+
+            var easeIn = new QuadraticEase { EasingMode = EasingMode.EaseIn };
+
+            var fadeOut = new DoubleAnimation(from, 0, TimeSpan.FromMilliseconds(110))
             {
-                _detailIntroPlayed = true;
-                PlayDetailIn();
-            }
+                EasingFunction = easeIn
+            };
+            // 旧的往上走：缓慢上浮 + 边淡出，读起来像被"顶"出去，而不是原地消失
+            var slideOut = new DoubleAnimation(DetailSwap.Y, -SwapDistance, TimeSpan.FromMilliseconds(110))
+            {
+                EasingFunction = easeIn
+            };
+            fadeOut.Completed += delegate
+            {
+                if (token != _detailFadeToken)
+                {
+                    return;
+                }
 
-            TrimMemorySoon();
+                try
+                {
+                    apply();
+                }
+                finally
+                {
+                    // 换数据的代码万一抛异常，也要把面板淡回来，不能停在全透明的状态
+                    SwapResetTo(SwapDistance);
+
+                    var easeOut = new CubicEase { EasingMode = EasingMode.EaseOut };
+                    var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(280))
+                    {
+                        EasingFunction = easeOut
+                    };
+                    // 新的从下面 +16 顶上来，落定带回弹感（CubicEase 前段快、尾段收住）
+                    var slideIn = new DoubleAnimation(SwapDistance, 0, TimeSpan.FromMilliseconds(280))
+                    {
+                        EasingFunction = easeOut
+                    };
+                    DetailContent.BeginAnimation(OpacityProperty, fadeIn);
+                    DetailSwap.BeginAnimation(TranslateTransform.YProperty, slideIn);
+                }
+            };
+
+            DetailContent.BeginAnimation(OpacityProperty, fadeOut);
+            DetailSwap.BeginAnimation(TranslateTransform.YProperty, slideOut);
         }
 
         /// <summary>

@@ -62,10 +62,11 @@
             <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
             <Setter Property="Placement" Value="Right" />
             <Setter Property="HorizontalOffset" Value="8" />
-            <!-- Placement=Right 是把气泡的「顶边」对齐到格子上沿的，所以往下推半个格子的高度，
-                 气泡才会和图标垂直居中。弹窗真实位置实测：offset=18.5 时气泡中心 97.33，
-                 而格子中心 96.5 → 再减 0.8，用 17.7 让两者中心重合 -->
-            <Setter Property="VerticalOffset" Value="17.7" />
+            <!-- Placement=Right 是把气泡的「顶边」对齐到格子上沿的，所以要往下推这么多，
+                 气泡中心才会和格子中心重合。气泡实高约 37（含描边与 1px 外边距），
+                 格子 58 的中心是 29 → 理论上 offset ≈ 29 - 37/2 = 10.5；
+                 17.7 那版是按旧格子调出来的，实测气泡中心比图标中心低 8.7，这里取 9。 -->
+            <Setter Property="VerticalOffset" Value="9" />
             <Setter Property="HasDropShadow" Value="False" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -75,14 +76,27 @@
                                 <DropShadowEffect Color="#000000" BlurRadius="16"
                                                   ShadowDepth="0" Opacity="0.55" />
                             </Grid.Effect>
-                            <!-- 气泡尾巴：三角形，右边缘压在主体左边框上，看着是一体的 -->
-                            <Path Data="M6,0 L0,6 L6,12 Z" Fill="#1C1C26"
-                                  Width="6" Height="12"
-                                  HorizontalAlignment="Left" VerticalAlignment="Center" />
+                            <!-- 气泡主体 -->
                             <Border Background="#1C1C26" BorderBrush="#3DFFFFFF" BorderThickness="1"
                                     CornerRadius="9" Padding="12,8" Margin="5,0,0,0">
                                 <ContentPresenter />
                             </Border>
+                            <!-- 气泡尾巴分两层叠出来，才不会出现「三角形没边框、边框横穿三角底边」的怪观感：
+                                 1) 填充层 = 三角 + 一条压在边框上（x=5..7）的窄矩形，用 F1（非零环绕）合并。
+                                    窄矩形是关键：只靠三角的话，三角在接口两端只剩一两个像素宽，
+                                    盖不掉那 1px 边框，接缝处会留一小截亮线（放大才看得见）。
+                                 2) 描边层 = 只描边的折线，两端各带 0.6 的竖向短段，用 Miter 拐角
+                                    把竖边框和斜边接成一条线（直接给端点会留 0.5px 三角缺口）。
+                                 两条 Path 放进同一个 Canvas：共享 (0,0) 原点，避免各自按自身 bounds
+                                 居中时差出 0.5px，填充和描边对不齐。 -->
+                            <Canvas Width="8" Height="12"
+                                    HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Path Data="F1 M7,0 L0,6 L7,12 Z M5,-0.6 L5,12.6 L7,12.6 L7,-0.6 Z" Fill="#1C1C26" />
+                                <Path Data="M5.5,-0.6 L5.5,0 L0,6 L5.5,12 L5.5,12.6"
+                                      Stroke="#3DFFFFFF" StrokeThickness="1"
+                                      StrokeLineJoin="Miter"
+                                      StrokeStartLineCap="Square" StrokeEndLineCap="Square" />
+                            </Canvas>
                         </Grid>
                     </ControlTemplate>
                 </Setter.Value>
@@ -91,7 +105,7 @@
 
         <!-- 左侧图标轨条目 -->
         <DataTemplate x:Key="GameTile">
-            <!-- 每格 58 DIP：外框 50 + 上下各 4 空隙 = 相邻图标边缘间隔 8px -->
+            <!-- 每格 58 DIP：外框 48 + 上下各 5 空隙 = 相邻图标边缘间隔 10px -->
             <Grid Height="58" Background="Transparent"
                   ToolTipService.InitialShowDelay="260"
                   ToolTipService.BetweenShowDelay="120"
@@ -115,40 +129,83 @@
                     </ToolTip>
                 </Grid.ToolTip>
 
-                <!-- 图标外框：默认无框；hover 灰色描边；选中灰色描边（参考官方启动器）。
-                     图标 36px，外框 50px，每边间隙 7px。
-                     图标下方的字是 exe 图标自带的，不单独渲染文字。 -->
-                <Border x:Name="TileFrame" Width="50" Height="50" CornerRadius="14"
-                        Background="Transparent" BorderBrush="#00FFFFFF" BorderThickness="2"
-                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Grid>
-                        <TextBlock Text="{Binding ShortName}"
-                                   Foreground="{Binding AccentBrush}"
-                                   FontSize="21" FontWeight="SemiBold"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <!-- 图标 36px，外框 50px，每边间隙 7px -->
-                        <Border Width="36" Height="36" CornerRadius="10"
-                                RenderOptions.BitmapScalingMode="HighQuality">
-                            <Border.Background>
-                                <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" />
-                            </Border.Background>
-                        </Border>
-                        <Ellipse x:Name="RunDot" Width="6" Height="6" Fill="#7BE3A0"
-                                 Stroke="#12121A" StrokeThickness="2"
-                                 HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                 Margin="0,0,0,0" Visibility="Collapsed" />
-                    </Grid>
-                </Border>
+                <!-- 图标组件（按官方截图实测，2026-12-13）：
+                     外框 48×48 / 描边 2px / 图标 36×36 / 每边间隙 4px。
+                     描边色不是不透明灰：官方那圈灰压在深蓝底上实测 #7E838D，
+                     反解出来就是「白色 48%」——半透明白会跟着背景图明暗走，比写死灰色更像官方的质感。 -->
+                <Grid Width="48" Height="48" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- 两个描边层：hover 层和选中层分开，互不抢动画，
+                         交叉淡入淡出时不会出现「取消悬停把选中框一起吃掉」的闪烁 -->
+                    <Border x:Name="RingHover" CornerRadius="13" BorderThickness="2"
+                            BorderBrush="#52FFFFFF" Opacity="0" IsHitTestVisible="False" />
+                    <Border x:Name="RingSelected" CornerRadius="13" BorderThickness="2"
+                            BorderBrush="#7AFFFFFF" Opacity="0" IsHitTestVisible="False" />
+
+                    <TextBlock Text="{Binding ShortName}"
+                               Foreground="{Binding AccentBrush}"
+                               FontSize="21" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border x:Name="TileArt" Width="36" Height="36" CornerRadius="10"
+                            RenderOptions.BitmapScalingMode="HighQuality">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" />
+                        </Border.Background>
+                    </Border>
+                    <Ellipse x:Name="RunDot" Width="6" Height="6" Fill="#7BE3A0"
+                             Stroke="#12121A" StrokeThickness="2"
+                             HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                             Margin="0,0,0,0" Visibility="Collapsed" />
+                </Grid>
             </Grid>
             <DataTemplate.Triggers>
-                <!-- hover：灰色圆角描边 -->
-                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                    <Setter TargetName="TileFrame" Property="BorderBrush" Value="#848790" />
-                </DataTrigger>
-                <!-- 选中：和官方一致，也是灰色描边（比 hover 稍亮一点） -->
+                <!-- 选中：48% 白描边淡入（140ms）。不做缩放：ImageBrush 非整数倍缩放会让图标发虚 -->
                 <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                    <Setter TargetName="TileFrame" Property="BorderBrush" Value="#989BA4" />
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="RingSelected"
+                                                 Storyboard.TargetProperty="Opacity"
+                                                 To="1" Duration="0:0:0.14" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="RingSelected"
+                                                 Storyboard.TargetProperty="Opacity"
+                                                 To="0" Duration="0:0:0.1" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.ExitActions>
                 </DataTrigger>
+
+                <!-- 悬停（且未选中）：32% 白描边淡入，和选中差一档，一眼能分出「预览」和「当前」 -->
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True" />
+                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="False" />
+                    </MultiDataTrigger.Conditions>
+                    <MultiDataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="RingHover"
+                                                 Storyboard.TargetProperty="Opacity"
+                                                 To="1" Duration="0:0:0.12" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </MultiDataTrigger.EnterActions>
+                    <MultiDataTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="RingHover"
+                                                 Storyboard.TargetProperty="Opacity"
+                                                 To="0" Duration="0:0:0.1" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </MultiDataTrigger.ExitActions>
+                </MultiDataTrigger>
+
                 <DataTrigger Binding="{Binding IsRunning}" Value="True">
                     <Setter TargetName="RunDot" Property="Visibility" Value="Visible" />
                 </DataTrigger>
@@ -709,6 +766,11 @@
 
                 <!-- ===== 游戏详情 ===== -->
                 <Grid x:Name="DetailContent" Visibility="Collapsed">
+                    <!-- 切游戏时整块做「旧的往上淡出、新的从下方顶上来」，位移挂在这里；
+                         和 DetailRoot 的 DetailTranslate（首屏入场用）是两个独立的变换，互不覆盖 -->
+                    <Grid.RenderTransform>
+                        <TranslateTransform x:Name="DetailSwap" Y="0" />
+                    </Grid.RenderTransform>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
