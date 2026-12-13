@@ -125,8 +125,8 @@
                                    Foreground="{Binding AccentBrush}"
                                    FontSize="21" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <!-- 图标占满 48px，圆角裁切 -->
-                        <Border Width="48" Height="48" CornerRadius="14"
+                        <!-- 图标 42px：外框 56 × 0.75，每边留 7px 空隙（参考官方启动器比例） -->
+                        <Border Width="42" Height="42" CornerRadius="12"
                                 RenderOptions.BitmapScalingMode="HighQuality">
                             <Border.Background>
                                 <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" />
