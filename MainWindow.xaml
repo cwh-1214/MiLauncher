@@ -91,7 +91,8 @@
 
         <!-- 左侧图标轨条目 -->
         <DataTemplate x:Key="GameTile">
-            <Grid Height="74" Background="Transparent"
+            <!-- 每格 56 DIP：图标 48 + 上下各 4 的空隙 = 相邻图标边缘间隔 8px -->
+            <Grid Height="56" Background="Transparent"
                   ToolTipService.InitialShowDelay="260"
                   ToolTipService.BetweenShowDelay="120"
                   ToolTipService.ShowDuration="60000">
@@ -114,18 +115,18 @@
                     </ToolTip>
                 </Grid.ToolTip>
 
-                <Border x:Name="TileBg"
-                        Width="48" Height="48" CornerRadius="14"
-                        Background="#1FFFFFFF"
-                        BorderBrush="#00FFFFFF" BorderThickness="1"
+                <!-- 图标外框：默认无框；hover 灰色描边；选中白色描边（参考官方启动器）。
+                     外框比图标大 8px，描边画在外框上而不是图标上，避免盖住图标内容。 -->
+                <Border x:Name="TileFrame" Width="56" Height="56" CornerRadius="17"
+                        Background="Transparent" BorderBrush="#00FFFFFF" BorderThickness="2"
                         HorizontalAlignment="Center" VerticalAlignment="Center">
                     <Grid>
                         <TextBlock Text="{Binding ShortName}"
                                    Foreground="{Binding AccentBrush}"
                                    FontSize="21" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <!-- 图标本身也做圆角，避免直角图片压在圆角块上 -->
-                        <Border Width="32" Height="32" CornerRadius="9"
+                        <!-- 图标占满 48px，圆角裁切 -->
+                        <Border Width="48" Height="48" CornerRadius="14"
                                 RenderOptions.BitmapScalingMode="HighQuality">
                             <Border.Background>
                                 <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" />
@@ -134,17 +135,18 @@
                         <Ellipse x:Name="RunDot" Width="6" Height="6" Fill="#7BE3A0"
                                  Stroke="#12121A" StrokeThickness="2"
                                  HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                 Margin="0,0,1,1" Visibility="Collapsed" />
+                                 Margin="3,3,3,3" Visibility="Collapsed" />
                     </Grid>
                 </Border>
             </Grid>
             <DataTemplate.Triggers>
+                <!-- hover：灰色圆角描边 -->
                 <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                    <Setter TargetName="TileBg" Property="Background" Value="#2BFFFFFF" />
+                    <Setter TargetName="TileFrame" Property="BorderBrush" Value="#8A8A96" />
                 </DataTrigger>
+                <!-- 选中：白色圆角描边，更亮更明显 -->
                 <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                    <Setter TargetName="TileBg" Property="Background" Value="#40FFFFFF" />
-                    <Setter TargetName="TileBg" Property="BorderBrush" Value="#66FFFFFF" />
+                    <Setter TargetName="TileFrame" Property="BorderBrush" Value="#F0F0F5" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsRunning}" Value="True">
                     <Setter TargetName="RunDot" Property="Visibility" Value="Visible" />
@@ -159,7 +161,8 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border Background="Transparent" Margin="0,2">
+                        <!-- 去掉上下 Margin：间距由 GameTile 的 56px 格子高度统一控制 -->
+                        <Border Background="Transparent">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </ControlTemplate>
